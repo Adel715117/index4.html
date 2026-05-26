@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matthew Studio — Book Cover Artist</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f5f0e8;
+    --warm-white: #faf7f2;
+    --ink: #0d0a08;
+    --rose: #c8506a;
+    --rose-dark: #8b1a35;
+    --gold: #c9a84c;
+    --gold-light: #e8c96a;
+    --charcoal: #1a1510;
+    --muted: #6b5f52;
+    --border: rgba(201,168,76,0.25);
+  }
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--ink); color: var(--cream); font-family: 'DM Sans', sans-serif; overflow-x: hidden; cursor: none; }
+
+  .cursor { width: 12px; height: 12px; background: var(--gold); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9999; transform: translate(-50%, -50%); transition: width 0.3s, height 0.3s; mix-blend-mode: difference; }
+  .cursor-ring { width: 40px; height: 40px; border: 1px solid var(--gold); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9998; transform: translate(-50%, -50%); transition: width 0.3s, height 0.3s, opacity 0.3s; opacity: 0.5; }
+
+  .progress-bar { position: fixed; top: 0; left: 0; height: 2px; background: linear-gradient(to right, var(--rose), var(--gold)); z-index: 1000; width: 0%; }
+
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 4rem; background: linear-gradient(to bottom, rgba(13,10,8,0.95), transparent); backdrop-filter: blur(8px); }
+  .nav-logo { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; letter-spacing: 0.05em; color: var(--gold); text-decoration: none; }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a { color: var(--cream); text-decoration: none; font-size: 0.8rem; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0.7; transition: opacity 0.3s, color 0.3s; position: relative; }
+  .nav-links a::after { content: ''; position: absolute; bottom: -4px; left: 0; right: 0; height: 1px; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform 0.3s ease; }
+  .nav-links a:hover { opacity: 1; color: var(--gold); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+
+  /* HERO */
+  .hero { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; position: relative; overflow: hidden; }
+  .hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 70% 50%, rgba(139,26,53,0.2) 0%, transparent 60%), radial-gradient(ellipse at 20% 80%, rgba(201,168,76,0.08) 0%, transparent 50%); }
+  .hero-left { display: flex; flex-direction: column; justify-content: center; padding: 8rem 4rem 4rem 6rem; position: relative; z-index: 2; }
+  .hero-eyebrow { font-size: 0.7rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.5rem; opacity: 0; animation: fadeUp 0.8s 0.3s forwards; display: flex; align-items: center; gap: 1rem; }
+  .hero-eyebrow::before { content: ''; width: 40px; height: 1px; background: var(--gold); }
+  .hero-title { font-family: 'Playfair Display', serif; font-size: clamp(3.5rem, 6vw, 6rem); font-weight: 900; line-height: 1.0; margin-bottom: 1.5rem; opacity: 0; animation: fadeUp 0.8s 0.5s forwards; }
+  .hero-title em { font-style: italic; color: var(--rose); display: block; }
+  .hero-subtitle { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 300; line-height: 1.7; color: rgba(245,240,232,0.7); max-width: 420px; margin-bottom: 3rem; opacity: 0; animation: fadeUp 0.8s 0.7s forwards; }
+  .hero-cta { display: flex; gap: 1.5rem; align-items: center; opacity: 0; animation: fadeUp 0.8s 0.9s forwards; }
+
+  .btn-primary { background: var(--gold); color: var(--ink); padding: 1rem 2.2rem; text-decoration: none; font-size: 0.78rem; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; position: relative; overflow: hidden; transition: color 0.3s; display: inline-block; }
+  .btn-primary::before { content: ''; position: absolute; inset: 0; background: var(--rose-dark); transform: translateX(-101%); transition: transform 0.4s cubic-bezier(0.77,0,0.175,1); }
+  .btn-primary:hover::before { transform: translateX(0); }
+  .btn-primary:hover { color: var(--cream); }
+  .btn-primary span { position: relative; z-index: 1; }
+
+  .btn-ghost { color: var(--cream); text-decoration: none; font-size: 0.78rem; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0.6; transition: opacity 0.3s; display: flex; align-items: center; gap: 0.6rem; }
+  .btn-ghost:hover { opacity: 1; }
+  .btn-ghost .arrow { width: 24px; height: 1px; background: currentColor; position: relative; transition: width 0.3s; }
+  .btn-ghost:hover .arrow { width: 36px; }
+  .btn-ghost .arrow::after { content: ''; position: absolute; right: 0; top: -3px; width: 6px; height: 6px; border-right: 1px solid currentColor; border-top: 1px solid currentColor; transform: rotate(45deg); }
+
+  .hero-right { display: flex; align-items: center; justify-content: center; padding: 6rem 4rem; position: relative; z-index: 2; opacity: 0; animation: fadeIn 1.2s 0.6s forwards; }
+
+  .books-visual { position: relative; width: 380px; height: 480px; }
+  .book-card { position: absolute; border-radius: 2px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(201,168,76,0.2); }
+  .book-card-1 { width: 170px; height: 260px; top: 40px; left: 30px; background: linear-gradient(145deg, #1a0a15, #3d0a20, #6b1535); animation: float1 6s ease-in-out infinite; transform: rotate(-5deg); }
+  .book-card-2 { width: 150px; height: 230px; top: 120px; right: 20px; background: linear-gradient(145deg, #0a0f1a, #0a1a2e, #1a2a4a); animation: float2 7s ease-in-out infinite; transform: rotate(4deg); }
+  .book-card-3 { width: 130px; height: 200px; bottom: 60px; left: 80px; background: linear-gradient(145deg, #1a1508, #2e2608, #4a3c0a); animation: float3 5.5s ease-in-out infinite; transform: rotate(-2deg); }
+  .book-inner { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 1.2rem; position: relative; }
+  .book-glow-1 { position: absolute; top: 20%; left: 50%; transform: translateX(-50%); width: 80px; height: 80px; border-radius: 50%; background: rgba(200,80,106,0.4); filter: blur(25px); }
+  .book-glow-2 { position: absolute; top: 20%; left: 50%; transform: translateX(-50%); width: 80px; height: 80px; border-radius: 50%; background: rgba(100,130,200,0.3); filter: blur(25px); }
+  .book-glow-3 { position: absolute; top: 20%; left: 50%; transform: translateX(-50%); width: 80px; height: 80px; border-radius: 50%; background: rgba(201,168,76,0.3); filter: blur(25px); }
+  .book-silhouette { width: 60%; height: 55%; position: absolute; top: 15%; left: 50%; transform: translateX(-50%); opacity: 0.15; border: 1px solid rgba(255,255,255,0.2); border-radius: 50% 50% 45% 45%; }
+  .book-title-inner { font-family: 'Playfair Display', serif; font-size: 0.65rem; text-align: center; color: rgba(255,255,255,0.8); letter-spacing: 0.1em; text-transform: uppercase; position: relative; z-index: 1; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 0.6rem; width: 100%; }
+
+  /* STATS */
+  .stats-bar { background: rgba(201,168,76,0.06); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 2rem 6rem; display: flex; justify-content: space-between; align-items: center; }
+  .stat-item { text-align: center; position: relative; }
+  .stat-item::after { content: ''; position: absolute; right: -3rem; top: 50%; transform: translateY(-50%); width: 1px; height: 40px; background: var(--border); }
+  .stat-item:last-child::after { display: none; }
+  .stat-number { font-family: 'Playfair Display', serif; font-size: 2.5rem; font-weight: 700; color: var(--gold); display: block; line-height: 1; }
+  .stat-label { font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(245,240,232,0.5); margin-top: 0.4rem; display: block; }
+
+  section { padding: 7rem 6rem; }
+  .section-tag { font-size: 0.65rem; letter-spacing: 0.4em; text-transform: uppercase; color: var(--gold); display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+  .section-tag::before { content: ''; width: 30px; height: 1px; background: var(--gold); }
+  .section-heading { font-family: 'Playfair Display', serif; font-size: clamp(2.2rem, 4vw, 3.5rem); font-weight: 700; line-height: 1.1; margin-bottom: 1.5rem; }
+  .section-heading em { font-style: italic; color: var(--rose); }
+
+  /* ABOUT */
+  .about { background: var(--charcoal); display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center; position: relative; overflow: hidden; }
+  .about::before { content: ''; position: absolute; left: -10%; top: 50%; transform: translateY(-50%); width: 500px; height: 500px; border-radius: 50%; background: radial-gradient(circle, rgba(139,26,53,0.1) 0%, transparent 70%); pointer-events: none; }
+  .about-text p { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; line-height: 1.85; color: rgba(245,240,232,0.75); margin-bottom: 1.5rem; }
+  .skills-grid { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 2rem; }
+  .skill-pill { font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); border: 1px solid var(--border); padding: 0.45rem 1.1rem; background: rgba(201,168,76,0.05); transition: background 0.3s, border-color 0.3s; }
+  .skill-pill:hover { background: rgba(201,168,76,0.12); border-color: var(--gold); }
+  .about-visual { position: relative; height: 500px; display: flex; align-items: center; justify-content: center; }
+  .about-frame { width: 300px; height: 380px; border: 1px solid var(--border); position: relative; background: linear-gradient(145deg, rgba(201,168,76,0.03), rgba(139,26,53,0.05)); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 1rem; animation: float1 8s ease-in-out infinite; }
+  .about-frame::before, .about-frame::after { content: ''; position: absolute; width: 16px; height: 16px; border-color: var(--gold); border-style: solid; }
+  .about-frame::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+  .about-frame::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+  .about-monogram { font-family: 'Playfair Display', serif; font-size: 5rem; font-weight: 900; font-style: italic; color: rgba(201,168,76,0.2); line-height: 1; user-select: none; }
+  .about-name-display { font-family: 'Playfair Display', serif; font-size: 0.9rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); border-top: 1px solid var(--border); padding-top: 1rem; width: 80%; text-align: center; }
+  .about-role-display { font-family: 'Cormorant Garamond', serif; font-size: 0.85rem; letter-spacing: 0.15em; color: rgba(245,240,232,0.4); text-transform: uppercase; }
+  .corner-deco { position: absolute; top: 20px; right: -20px; width: 80px; height: 80px; border: 1px solid var(--border); transform: rotate(15deg); opacity: 0.4; }
+  .corner-deco-2 { position: absolute; bottom: 40px; left: -30px; width: 60px; height: 60px; border: 1px solid var(--border); transform: rotate(-10deg); opacity: 0.3; }
+
+  /* SERVICES */
+  .services { background: var(--ink); position: relative; }
+  .services-header { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: end; margin-bottom: 4rem; }
+  .services-desc { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; line-height: 1.8; color: rgba(245,240,232,0.6); }
+  .gigs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5px; background: var(--border); border: 1px solid var(--border); margin-top: 3rem; }
+  .gig-card { background: var(--ink); padding: 2.5rem; position: relative; overflow: hidden; transition: background 0.4s; display: flex; flex-direction: column; }
+  .gig-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(145deg, rgba(201,168,76,0.04), rgba(139,26,53,0.06)); opacity: 0; transition: opacity 0.4s; }
+  .gig-card:hover::before { opacity: 1; }
+  .gig-num { font-family: 'Playfair Display', serif; font-size: 3.5rem; font-weight: 900; color: rgba(201,168,76,0.08); line-height: 1; margin-bottom: 1rem; transition: color 0.4s; }
+  .gig-card:hover .gig-num { color: rgba(201,168,76,0.15); }
+  .gig-category { font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--rose); margin-bottom: 0.8rem; }
+  .gig-title { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; line-height: 1.3; margin-bottom: 1rem; color: var(--cream); }
+  .gig-desc { font-family: 'Cormorant Garamond', serif; font-size: 0.95rem; line-height: 1.7; color: rgba(245,240,232,0.55); flex: 1; margin-bottom: 1.5rem; }
+  .gig-genres { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.5rem; }
+  .gig-genre-tag { font-size: 0.58rem; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(245,240,232,0.4); border: 1px solid rgba(245,240,232,0.1); padding: 0.2rem 0.6rem; }
+  .gig-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 1.2rem; }
+  .gig-price { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--gold); }
+  .gig-price span { font-family: 'DM Sans', sans-serif; font-size: 0.65rem; color: rgba(245,240,232,0.4); font-weight: 300; letter-spacing: 0.1em; text-transform: uppercase; display: block; margin-top: 0.1rem; }
+  .gig-arrow { width: 36px; height: 36px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--gold); font-size: 1rem; transition: background 0.3s, border-color 0.3s, transform 0.3s; }
+  .gig-card:hover .gig-arrow { background: var(--gold); color: var(--ink); border-color: var(--gold); transform: rotate(45deg); }
+  .gig-link { text-decoration: none; display: contents; }
+
+  /* GENRES MARQUEE */
+  .genres-section { background: var(--ink); padding: 5rem 6rem; overflow: hidden; }
+  .genres-marquee { display: flex; gap: 2rem; animation: slideLeft 25s linear infinite; width: max-content; margin-top: 3rem; }
+  .genres-marquee-reverse { animation-direction: reverse; margin-top: 1rem; }
+  .genre-big { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; font-style: italic; color: transparent; -webkit-text-stroke: 1px rgba(201,168,76,0.3); white-space: nowrap; padding: 0 1.5rem; transition: -webkit-text-stroke 0.3s, color 0.3s; }
+  .genre-big:hover { color: var(--gold); -webkit-text-stroke: 1px var(--gold); }
+
+  /* PACKAGES */
+  .packages { background: var(--charcoal); position: relative; overflow: hidden; }
+  .packages::after { content: ''; position: absolute; bottom: 0; right: 0; width: 600px; height: 600px; background: radial-gradient(circle, rgba(201,168,76,0.04) 0%, transparent 70%); pointer-events: none; }
+  .packages-intro { display: grid; grid-template-columns: 1fr 2fr; gap: 4rem; align-items: start; margin-bottom: 4rem; }
+  .packages-note { font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; line-height: 1.8; color: rgba(245,240,232,0.6); }
+  .pkg-tabs { display: flex; gap: 0; margin-bottom: 3rem; border: 1px solid var(--border); width: fit-content; }
+  .pkg-tab { padding: 0.7rem 1.8rem; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(245,240,232,0.5); cursor: pointer; transition: all 0.3s; border-right: 1px solid var(--border); background: transparent; border-top: none; border-left: none; border-bottom: none; font-family: 'DM Sans', sans-serif; }
+  .pkg-tab:last-child { border-right: none; }
+  .pkg-tab.active { background: var(--gold); color: var(--ink); }
+  .pkg-panels { position: relative; }
+  .pkg-panel { display: none; grid-template-columns: repeat(3, 1fr); gap: 1.5px; background: var(--border); border: 1px solid var(--border); }
+  .pkg-panel.active { display: grid; }
+  .pkg-card { background: var(--ink); padding: 2.5rem; position: relative; transition: background 0.3s; }
+  .pkg-card.featured { background: linear-gradient(145deg, rgba(139,26,53,0.15), rgba(201,168,76,0.05)); }
+  .pkg-level { font-size: 0.6rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.6rem; }
+  .pkg-name { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .pkg-price { font-family: 'Playfair Display', serif; font-size: 2.8rem; font-weight: 900; color: var(--gold); margin: 1rem 0; line-height: 1; }
+  .pkg-price sup { font-size: 1.2rem; font-weight: 400; vertical-align: super; margin-right: 0.1rem; }
+  .pkg-delivery { font-size: 0.7rem; letter-spacing: 0.1em; color: rgba(245,240,232,0.4); text-transform: uppercase; margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+  .pkg-features { list-style: none; display: flex; flex-direction: column; gap: 0.7rem; margin-bottom: 2rem; }
+  .pkg-features li { font-size: 0.85rem; color: rgba(245,240,232,0.65); display: flex; align-items: center; gap: 0.6rem; }
+  .pkg-features li::before { content: '✦'; color: var(--gold); font-size: 0.55rem; flex-shrink: 0; }
+  .pkg-cta { display: block; text-align: center; padding: 0.9rem; background: transparent; border: 1px solid var(--border); color: var(--cream); text-decoration: none; font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; transition: all 0.3s; position: relative; overflow: hidden; }
+  .pkg-cta::before { content: ''; position: absolute; inset: 0; background: var(--gold); transform: translateY(101%); transition: transform 0.35s cubic-bezier(0.77,0,0.175,1); }
+  .pkg-cta:hover::before { transform: translateY(0); }
+  .pkg-cta:hover { color: var(--ink); border-color: var(--gold); }
+  .pkg-cta span { position: relative; z-index: 1; }
+  .pkg-card.featured .pkg-cta { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+  .pkg-card.featured .pkg-cta::before { background: var(--rose-dark); }
+  .pkg-card.featured .pkg-cta:hover { color: var(--cream); }
+
+  /* CTA */
+  .cta-section { background: linear-gradient(135deg, #1a0812, #0d0a08, #0f1218); padding: 8rem 6rem; text-align: center; position: relative; overflow: hidden; }
+  .cta-section::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(139,26,53,0.2) 0%, transparent 70%); }
+  .cta-quote { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 4vw, 3.2rem); font-weight: 400; font-style: italic; line-height: 1.4; max-width: 800px; margin: 0 auto 1.5rem; position: relative; z-index: 1; }
+  .cta-quote::before { content: '\201C'; font-size: 8rem; position: absolute; top: -3rem; left: -2rem; color: rgba(201,168,76,0.08); font-style: normal; line-height: 1; }
+  .cta-sub { font-size: 0.8rem; letter-spacing: 0.25em; text-transform: uppercase; color: rgba(245,240,232,0.4); margin-bottom: 3rem; position: relative; z-index: 1; }
+  .cta-buttons { display: flex; gap: 1.5rem; justify-content: center; align-items: center; position: relative; z-index: 1; }
+
+  footer { background: rgba(0,0,0,0.5); border-top: 1px solid var(--border); padding: 2.5rem 6rem; display: flex; justify-content: space-between; align-items: center; }
+  .footer-logo { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--gold); letter-spacing: 0.05em; }
+  .footer-copy { font-size: 0.7rem; letter-spacing: 0.1em; color: rgba(245,240,232,0.3); text-transform: uppercase; }
+  .footer-link { font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); text-decoration: none; opacity: 0.7; transition: opacity 0.3s; }
+  .footer-link:hover { opacity: 1; }
+
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+  @keyframes float1 { 0%,100% { transform:rotate(-5deg) translateY(0); } 50% { transform:rotate(-5deg) translateY(-14px); } }
+  @keyframes float2 { 0%,100% { transform:rotate(4deg) translateY(0); } 50% { transform:rotate(4deg) translateY(-10px); } }
+  @keyframes float3 { 0%,100% { transform:rotate(-2deg) translateY(0); } 50% { transform:rotate(-2deg) translateY(-18px); } }
+  @keyframes slideLeft { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav>
+  <a href="#" class="nav-logo">Matthew Studio</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#packages">Packages</a></li>
+    <li><a href="#cta">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-left">
+    <p class="hero-eyebrow">Book Cover Artist & Designer</p>
+    <h1 class="hero-title">Covers That<br><em>Captivate</em><br>& Sell</h1>
+    <p class="hero-subtitle">From dark romance to fantasy epics — I design book covers that stop the scroll, stir emotion, and make readers click instantly.</p>
+    <div class="hero-cta">
+      <a href="https://www.fiverr.com/matthewmark454" target="_blank" class="btn-primary"><span>View on Fiverr</span></a>
+      <a href="#services" class="btn-ghost"><span class="arrow"></span>Explore Services</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="books-visual">
+      <div class="book-card book-card-1">
+        <div class="book-inner"><div class="book-glow-1"></div><div class="book-silhouette"></div><div class="book-title-inner">Dark Romance</div></div>
+      </div>
+      <div class="book-card book-card-2">
+        <div class="book-inner"><div class="book-glow-2"></div><div class="book-silhouette"></div><div class="book-title-inner">Fantasy</div></div>
+      </div>
+      <div class="book-card book-card-3">
+        <div class="book-inner"><div class="book-glow-3"></div><div class="book-silhouette"></div><div class="book-title-inner">Billionaire</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar reveal">
+  <div class="stat-item"><span class="stat-number" data-target="500">0</span><span class="stat-label">Covers Created</span></div>
+  <div class="stat-item"><span class="stat-number" data-target="8">0</span><span class="stat-label">Genre Specialties</span></div>
+  <div class="stat-item"><span class="stat-number">48h</span><span class="stat-label">Fastest Delivery</span></div>
+  <div class="stat-item"><span class="stat-number">100%</span><span class="stat-label">Satisfaction Goal</span></div>
+</div>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-text reveal">
+    <p class="section-tag">Who I Am</p>
+    <h2 class="section-heading">Mathew Mark —<br><em>Cover Artist</em></h2>
+    <p>I'm Mathew Mark, a book cover artist who genuinely loves turning stories into beautiful, eye-catching covers. I know how important a cover is — it's the first thing readers see, and in the romance genre it needs to create emotion, attraction, and curiosity instantly.</p>
+    <p>I design covers for all kinds of books, including contemporary romance, dark romance, billionaire romance, fantasy romance, and steamy love stories. My goal is always to create something that fits your story perfectly and makes readers want to click right away.</p>
+    <p>I'm easy to work with, open to ideas, and focused on making sure every client is happy with the final design. I pay attention to every detail — from the typography to the overall mood of the cover.</p>
+    <div class="skills-grid">
+      <div class="skill-pill">Book Cover Design</div>
+      <div class="skill-pill">eBook Covers</div>
+      <div class="skill-pill">Cover Artist</div>
+      <div class="skill-pill">Kindle Covers</div>
+      <div class="skill-pill">3D Mockups</div>
+      <div class="skill-pill">Typography</div>
+      <div class="skill-pill">Print-Ready Files</div>
+      <div class="skill-pill">HD Illustrations</div>
+    </div>
+  </div>
+  <div class="about-visual reveal">
+    <div class="corner-deco"></div>
+    <div class="corner-deco-2"></div>
+    <div class="about-frame">
+      <div class="about-monogram">MM</div>
+      <div class="about-name-display">Matthew Studio</div>
+      <div class="about-role-display">Book Cover Artist</div>
+    </div>
+  </div>
+</section>
+
+<!-- GENRES MARQUEE -->
+<div class="genres-section">
+  <p class="section-tag">Genre Expertise</p>
+  <div class="genres-marquee">
+    <span class="genre-big">Dark Romance</span><span class="genre-big">✦</span>
+    <span class="genre-big">Fantasy Romance</span><span class="genre-big">✦</span>
+    <span class="genre-big">Billionaire Romance</span><span class="genre-big">✦</span>
+    <span class="genre-big">Mafia Romance</span><span class="genre-big">✦</span>
+    <span class="genre-big">Contemporary Romance</span><span class="genre-big">✦</span>
+    <span class="genre-big">Gay Romance</span><span class="genre-big">✦</span>
+    <span class="genre-big">Dark Romance</span><span class="genre-big">✦</span>
+    <span class="genre-big">Fantasy Romance</span><span class="genre-big">✦</span>
+    <span class="genre-big">Billionaire Romance</span><span class="genre-big">✦</span>
+    <span class="genre-big">Mafia Romance</span><span class="genre-big">✦</span>
+    <span class="genre-big">Contemporary Romance</span><span class="genre-big">✦</span>
+    <span class="genre-big">Gay Romance</span><span class="genre-big">✦</span>
+  </div>
+  <div class="genres-marquee genres-marquee-reverse">
+    <span class="genre-big">Steamy Love Stories</span><span class="genre-big">✦</span>
+    <span class="genre-big">YA Romance</span><span class="genre-big">✦</span>
+    <span class="genre-big">Sports Romance</span><span class="genre-big">✦</span>
+    <span class="genre-big">Paranormal Romance</span><span class="genre-big">✦</span>
+    <span class="genre-big">Gothic Romance</span><span class="genre-big">✦</span>
+    <span class="genre-big">Horror & Thriller</span><span class="genre-big">✦</span>
+    <span class="genre-big">Steamy Love Stories</span><span class="genre-big">✦</span>
+    <span class="genre-big">YA Romance</span><span class="genre-big">✦</span>
+    <span class="genre-big">Sports Romance</span><span class="genre-big">✦</span>
+    <span class="genre-big">Paranormal Romance</span><span class="genre-big">✦</span>
+    <span class="genre-big">Gothic Romance</span><span class="genre-big">✦</span>
+    <span class="genre-big">Horror & Thriller</span><span class="genre-big">✦</span>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section class="services" id="services">
+  <div class="services-header reveal">
+    <div><p class="section-tag">What I Offer</p><h2 class="section-heading">My<br><em>Gigs</em></h2></div>
+    <p class="services-desc">Four specialized gigs designed to cover every author's need — from a single illustrated character to a full professional print-ready book package with 3D mockups and source files.</p>
+  </div>
+  <div class="gigs-grid reveal">
+    <a href="https://www.fiverr.com/matthewmark454" target="_blank" class="gig-link">
+    <div class="gig-card">
+      <div class="gig-num">01</div>
+      <p class="gig-category">Romance · Fantasy · eBook</p>
+      <h3 class="gig-title">Romance Book Cover Illustration</h3>
+      <p class="gig-desc">Custom illustrated covers including fantasy romance, contemporary romance, gay romance, and steamy stories — designed to make readers click instantly.</p>
+      <div class="gig-genres"><span class="gig-genre-tag">Contemporary</span><span class="gig-genre-tag">Fantasy</span><span class="gig-genre-tag">Gay</span><span class="gig-genre-tag">Sports</span></div>
+      <div class="gig-footer"><div class="gig-price">From $110 <span>Basic Package</span></div><div class="gig-arrow">→</div></div>
+    </div>
+    </a>
+    <a href="https://www.fiverr.com/matthewmark454" target="_blank" class="gig-link">
+    <div class="gig-card">
+      <div class="gig-num">02</div>
+      <p class="gig-category">Dark Romance · Mystery · Horror</p>
+      <h3 class="gig-title">Dark Romance & Horror Cover</h3>
+      <p class="gig-desc">My specialty. Moody, cinematic dark romance covers — mafia, billionaire, gothic, and paranormal. Covers that feel intense, emotional, and unmistakably genre-accurate.</p>
+      <div class="gig-genres"><span class="gig-genre-tag">Dark Romance</span><span class="gig-genre-tag">Mafia</span><span class="gig-genre-tag">Gothic</span><span class="gig-genre-tag">Horror</span></div>
+      <div class="gig-footer"><div class="gig-price">From $50 <span>Basic Package</span></div><div class="gig-arrow">→</div></div>
+    </div>
+    </a>
+    <a href="https://www.fiverr.com/matthewmark454" target="_blank" class="gig-link">
+    <div class="gig-card">
+      <div class="gig-num">03</div>
+      <p class="gig-category">YA · Gay · Mafia · Erotic</p>
+      <h3 class="gig-title">Custom Character-Based Covers</h3>
+      <p class="gig-desc">Character-driven illustrated covers for YA, gay romance, erotic, sports romance, and mafia stories. Cinematic emotional styles with print-ready quality and 3D mockups.</p>
+      <div class="gig-genres"><span class="gig-genre-tag">YA</span><span class="gig-genre-tag">Gay</span><span class="gig-genre-tag">Erotic</span><span class="gig-genre-tag">Sports</span></div>
+      <div class="gig-footer"><div class="gig-price">From $50 <span>Basic Package</span></div><div class="gig-arrow">→</div></div>
+    </div>
+    </a>
+    <a href="https://www.fiverr.com/matthewmark454" target="_blank" class="gig-link" style="grid-column: span 3;">
+    <div class="gig-card" style="grid-column: span 3;">
+      <div style="display:grid; grid-template-columns:1fr 2fr; gap:2rem; align-items:start;">
+        <div><div class="gig-num">04</div><p class="gig-category">Amazon KDP · Paperback · Hardcover</p><h3 class="gig-title">Amazon KDP & Print Book Covers</h3></div>
+        <div>
+          <p class="gig-desc">Full-service book cover design for physical books, Kindle, and ebook formats. KDP-compliant print-ready files, 300 DPI resolution, eye-catching typography, and 3D mockups for marketing — everything an author needs to stand out.</p>
+          <div class="gig-genres"><span class="gig-genre-tag">KDP Compliant</span><span class="gig-genre-tag">300 DPI</span><span class="gig-genre-tag">Paperback</span><span class="gig-genre-tag">Hardcover</span><span class="gig-genre-tag">3D Mockup</span></div>
+          <div class="gig-footer" style="margin-top:1.5rem;"><div class="gig-price">From $50 <span>eBook Front Only</span></div><div class="gig-arrow">→</div></div>
+        </div>
+      </div>
+    </div>
+    </a>
+  </div>
+</section>
+
+<!-- PACKAGES -->
+<section class="packages" id="packages">
+  <div class="packages-intro reveal">
+    <div><p class="section-tag">Pricing</p><h2 class="section-heading">Choose<br>Your<br><em>Package</em></h2></div>
+    <p class="packages-note">Every package is crafted to deliver professional, high-quality results. Select a gig below to view its pricing tiers — from quick ebook fronts to full premium packages with source files and 3D mockups.</p>
+  </div>
+  <div class="pkg-tabs reveal">
+    <button class="pkg-tab active" onclick="switchTab(0)">Romance Illustration</button>
+    <button class="pkg-tab" onclick="switchTab(1)">Dark Romance</button>
+    <button class="pkg-tab" onclick="switchTab(2)">Character Covers</button>
+    <button class="pkg-tab" onclick="switchTab(3)">Amazon KDP</button>
+  </div>
+  <div class="pkg-panels reveal">
+    <div class="pkg-panel active">
+      <div class="pkg-card">
+        <p class="pkg-level">Basic</p><h3 class="pkg-name">eBook Front</h3>
+        <div class="pkg-price"><sup>$</sup>110</div>
+        <p class="pkg-delivery">2-day delivery</p>
+        <ul class="pkg-features"><li>Front & back eBook cover</li><li>Amazon Kindle optimized</li><li>3D Mockup included</li><li>High-quality HD design</li></ul>
+        <a href="https://www.fiverr.com/matthewmark454" target="_blank" class="pkg-cta"><span>Order Basic</span></a>
+      </div>
+      <div class="pkg-card featured">
+        <p class="pkg-level">Standard ✦ Popular</p><h3 class="pkg-name">Full Romance Cover</h3>
+        <div class="pkg-price"><sup>$</sup>170</div>
+        <p class="pkg-delivery">4-day delivery</p>
+        <ul class="pkg-features"><li>Front, back & spine design</li><li>Standard quality romance cover</li><li>3D Mockup included</li><li>Professional typography</li><li>Revisions available</li></ul>
+        <a href="https://www.fiverr.com/matthewmark454" target="_blank" class="pkg-cta"><span>Order Standard</span></a>
+      </div>
+      <div class="pkg-card">
+        <p class="pkg-level">Premium</p><h3 class="pkg-name">Premium Paperback</h3>
+        <div class="pkg-price"><sup>$</sup>250</div>
+        <p class="pkg-delivery">7-day delivery</p>
+        <ul class="pkg-features"><li>Front, back & spine (paperback/hardcover)</li><li>High quality cover design</li><li>3D Mockup included</li><li>Source file included</li><li>Priority revisions</li></ul>
+        <a href="https://www.fiverr.com/matthewmark454" target="_blank" class="pkg-cta"><span>Order Premium</span></a>
+      </div>
+    </div>
+    <div class="pkg-panel">
+      <div class="pkg-card">
+        <p class="pkg-level">Basic</p><h3 class="pkg-name">Single Character</h3>
+        <div class="pkg-price"><sup>$</sup>50</div>
+        <p class="pkg-delivery">3-day delivery</p>
+        <ul class="pkg-features"><li>1 illustrated romance character</li><li>Solid background design</li><li>Source file included</li><li>Dark/moody aesthetic</li></ul>
+        <a href="https://www.fiverr.com/matthewmark454" target="_blank" class="pkg-cta"><span>Order Basic</span></a>
+      </div>
+      <div class="pkg-card featured">
+        <p class="pkg-level">Standard ✦ Popular</p><h3 class="pkg-name">Dual Character eBook</h3>
+        <div class="pkg-price"><sup>$</sup>100</div>
+        <p class="pkg-delivery">5-day delivery</p>
+        <ul class="pkg-features"><li>2 illustrated romance characters</li><li>Full eBook cover design</li><li>Dark / atmospheric mood</li><li>Professional layout</li></ul>
+        <a href="https://www.fiverr.com/matthewmark454" target="_blank" class="pkg-cta"><span>Order Standard</span></a>
+      </div>
+      <div class="pkg-card">
+        <p class="pkg-level">Premium</p><h3 class="pkg-name">Full Dark Cover</h3>
+        <div class="pkg-price"><sup>$</sup>150</div>
+        <p class="pkg-delivery">7-day delivery</p>
+        <ul class="pkg-features"><li>2 illustrated characters</li><li>Front, back & spine design</li><li>3D Mockup included</li><li>Gothic / paranormal styles</li></ul>
+        <a href="https://www.fiverr.com/matthewmark454" target="_blank" class="pkg-cta"><span>Order Premium</span></a>
+      </div>
+    </div>
+    <div class="pkg-panel">
+      <div class="pkg-card">
+        <p class="pkg-level">Basic</p><h3 class="pkg-name">Single Character</h3>
+        <div class="pkg-price"><sup>$</sup>50</div>
+        <p class="pkg-delivery">2-day delivery</p>
+        <ul class="pkg-features"><li>1 illustrated character</li><li>Custom background design</li><li>Genre-accurate style</li><li>Fast turnaround</li></ul>
+        <a href="https://www.fiverr.com/matthewmark454" target="_blank" class="pkg-cta"><span>Order Basic</span></a>
+      </div>
+      <div class="pkg-card featured">
+        <p class="pkg-level">Standard ✦ Popular</p><h3 class="pkg-name">Dual Character Full Cover</h3>
+        <div class="pkg-price"><sup>$</sup>130</div>
+        <p class="pkg-delivery">5-day delivery</p>
+        <ul class="pkg-features"><li>2 illustrated characters</li><li>Front, back & spine</li><li>Cinematic style</li><li>YA, Gay, Sports, Mafia options</li></ul>
+        <a href="https://www.fiverr.com/matthewmark454" target="_blank" class="pkg-cta"><span>Order Standard</span></a>
+      </div>
+      <div class="pkg-card">
+        <p class="pkg-level">Premium</p><h3 class="pkg-name">Full Character Package</h3>
+        <div class="pkg-price"><sup>$</sup>200</div>
+        <p class="pkg-delivery">7-day delivery</p>
+        <ul class="pkg-features"><li>2 characters + detailed background</li><li>Front, back, spine + eBook</li><li>Print-ready files</li><li>Emotional / dramatic styles</li></ul>
+        <a href="https://www.fiverr.com/matthewmark454" target="_blank" class="pkg-cta"><span>Order Premium</span></a>
+      </div>
+    </div>
+    <div class="pkg-panel">
+      <div class="pkg-card">
+        <p class="pkg-level">Basic</p><h3 class="pkg-name">eBook Front Only</h3>
+        <div class="pkg-price"><sup>$</sup>50</div>
+        <p class="pkg-delivery">4-day delivery</p>
+        <ul class="pkg-features"><li>eBook front cover design</li><li>Eye-catching typography</li><li>High-resolution output</li></ul>
+        <a href="https://www.fiverr.com/matthewmark454" target="_blank" class="pkg-cta"><span>Order Basic</span></a>
+      </div>
+      <div class="pkg-card featured">
+        <p class="pkg-level">Standard ✦ Popular</p><h3 class="pkg-name">Full Print Cover</h3>
+        <div class="pkg-price"><sup>$</sup>100</div>
+        <p class="pkg-delivery">6-day delivery</p>
+        <ul class="pkg-features"><li>Front, back & spine design</li><li>KDP print-ready files</li><li>3D Mockup for marketing</li><li>300 DPI resolution</li></ul>
+        <a href="https://www.fiverr.com/matthewmark454" target="_blank" class="pkg-cta"><span>Order Standard</span></a>
+      </div>
+      <div class="pkg-card">
+        <p class="pkg-level">Premium</p><h3 class="pkg-name">Professional KDP Package</h3>
+        <div class="pkg-price"><sup>$</sup>200</div>
+        <p class="pkg-delivery">10-day delivery</p>
+        <ul class="pkg-features"><li>Professional paperback/hardcover</li><li>Front, back & spine</li><li>Amazon KDP compliant</li><li>3D Mockup + print-ready files</li><li>300 DPI resolution</li></ul>
+        <a href="https://www.fiverr.com/matthewmark454" target="_blank" class="pkg-cta"><span>Order Premium</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="cta">
+  <p class="section-tag" style="justify-content:center; margin-bottom:2rem;">Ready to Work Together?</p>
+  <p class="cta-quote">Your story deserves a cover that reflects its power. Let's make it happen.</p>
+  <p class="cta-sub">— Matthew Studio · Fiverr Seller</p>
+  <div class="cta-buttons">
+    <a href="https://www.fiverr.com/matthewmark454" target="_blank" class="btn-primary"><span>Hire Me on Fiverr</span></a>
+    <a href="https://www.fiverr.com/matthewmark454" target="_blank" class="btn-ghost"><span class="arrow"></span>View All Gigs</a>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">Matthew Studio</div>
+  <p class="footer-copy">© 2025 Matthew Studio. Book Cover Artist.</p>
+  <a href="https://www.fiverr.com/matthewmark454" target="_blank" class="footer-link">Fiverr Profile →</a>
+</footer>
+
+<script>
+  const cursor = document.getElementById('cursor');
+  const cursorRing = document.getElementById('cursorRing');
+  let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+  document.addEventListener('mousemove', e => {
+    mouseX = e.clientX; mouseY = e.clientY;
+    cursor.style.left = mouseX + 'px'; cursor.style.top = mouseY + 'px';
+  });
+  function animateCursorRing() {
+    ringX += (mouseX - ringX) * 0.12; ringY += (mouseY - ringY) * 0.12;
+    cursorRing.style.left = ringX + 'px'; cursorRing.style.top = ringY + 'px';
+    requestAnimationFrame(animateCursorRing);
+  }
+  animateCursorRing();
+  document.querySelectorAll('a, button, .gig-card').forEach(el => {
+    el.addEventListener('mouseenter', () => { cursor.style.width='20px'; cursor.style.height='20px'; cursorRing.style.width='60px'; cursorRing.style.height='60px'; });
+    el.addEventListener('mouseleave', () => { cursor.style.width='12px'; cursor.style.height='12px'; cursorRing.style.width='40px'; cursorRing.style.height='40px'; });
+  });
+
+  const progressBar = document.getElementById('progressBar');
+  window.addEventListener('scroll', () => {
+    progressBar.style.width = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight) * 100) + '%';
+  });
+
+  const revealEls = document.querySelectorAll('.reveal');
+  new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => { if (e.isIntersecting) setTimeout(() => e.target.classList.add('visible'), i * 80); });
+  }, { threshold: 0.1 }).observe && revealEls.forEach(el => new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.1 }).observe(el));
+
+  function animateCounter(el) {
+    const target = parseInt(el.getAttribute('data-target'));
+    if (!target) return;
+    let current = 0;
+    const step = target / (1500 / 16);
+    const iv = setInterval(() => {
+      current = Math.min(current + step, target);
+      el.textContent = Math.floor(current) + (target >= 100 ? '+' : '');
+      if (current >= target) clearInterval(iv);
+    }, 16);
+  }
+  new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.querySelectorAll('[data-target]').forEach(animateCounter); } });
+  }, { threshold: 0.3 }).observe(document.querySelector('.stats-bar'));
+
+  function switchTab(index) {
+    document.querySelectorAll('.pkg-tab').forEach((t, i) => t.classList.toggle('active', i === index));
+    document.querySelectorAll('.pkg-panel').forEach((p, i) => p.classList.toggle('active', i === index));
+  }
+</script>
+</body>
+</html>
